@@ -40,7 +40,7 @@ const nav = [
 ];
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
-function ProjectCard({ project, onDetails, reduced }) {
+function ProjectCard({ project, onDetails, onUnavailable, reduced }) {
   const ref = useRef(null);
   const move = (e) => {
     if (reduced || e.pointerType !== 'mouse') return;
@@ -106,9 +106,8 @@ function ProjectCard({ project, onDetails, reduced }) {
             <button
               className="project-link"
               type="button"
-              disabled
-              aria-label="Ver site — indisponível enquanto o TeachLi está em desenvolvimento"
-              title="Site indisponível enquanto o projeto está em desenvolvimento"
+              onClick={onUnavailable}
+              aria-label="Ver site (link indisponível no momento)"
             >
               Ver site <ArrowUpRight size={16} />
             </button>
@@ -116,13 +115,16 @@ function ProjectCard({ project, onDetails, reduced }) {
           <a className="code-link" href={project.github} {...external}>
             Código <Github size={15} />
           </a>
+          {project.category === 'Em desenvolvimento' && (
+            <span className="project-status">Em desenvolvimento</span>
+          )}
         </div>
       </div>
     </article>
   );
 }
 
-function ProjectDialog({ project, onClose }) {
+function ProjectDialog({ project, onClose, onUnavailable }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!project) return;
@@ -175,9 +177,8 @@ function ProjectDialog({ project, onClose }) {
                 <button
                   className="button button-primary project-site-unavailable"
                   type="button"
-                  disabled
-                  aria-label="Ver site — indisponível enquanto o TeachLi está em desenvolvimento"
-                  title="Site indisponível enquanto o projeto está em desenvolvimento"
+                  onClick={onUnavailable}
+                  aria-label="Ver site (link indisponível no momento)"
                 >
                   Ver site <ExternalLink size={17} />
                 </button>
@@ -243,6 +244,8 @@ export default function App() {
   const [timelineFilter, setTimelineFilter] = useState('all');
   const [timelineExpanded, setTimelineExpanded] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+  const toastTimer = useRef(null);
   const [reduced, setReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -250,6 +253,12 @@ export default function App() {
   const menuButton = useRef(null);
   const aboutMenuButton = useRef(null);
   const isPaused = motionEnabled === null ? reduced : !motionEnabled;
+  const showUnavailableToast = useCallback(() => {
+    setToastMessage('Link indisponível no momento');
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMessage(''), 2800);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
   useEffect(() => {
     const markClosed = () => setVlibrasActive(false);
     window.addEventListener('portfolio:vlibras-closed', markClosed);
@@ -574,7 +583,12 @@ network.connect();`}</pre>
               items={visibleProjects}
               reduced={isPaused}
               renderItem={(project) => (
-                <ProjectCard project={project} onDetails={setSelectedProject} reduced={isPaused} />
+                <ProjectCard
+                  project={project}
+                  onDetails={setSelectedProject}
+                  onUnavailable={showUnavailableToast}
+                  reduced={isPaused}
+                />
               )}
             />
           </section>
@@ -731,7 +745,14 @@ network.connect();`}</pre>
             Voltar ao topo <ArrowUp size={16} />
           </a>
         </footer>
-        <ProjectDialog project={selectedProject} onClose={() => setSelectedProject(null)} />
+        <ProjectDialog
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          onUnavailable={showUnavailableToast}
+        />
+      </div>
+      <div className={`site-toast${toastMessage ? ' is-visible' : ''}`} role="status" aria-live="polite" aria-atomic="true">
+        {toastMessage}
       </div>
       <CookieConsent />
       <VLibras />
