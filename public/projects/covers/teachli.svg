@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#a08eff" stop-opacity=".28"/><stop offset="1" stop-color="#131426" stop-opacity="0"/></radialGradient>
+    <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#a08eff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="teachli-neural" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f1a762"/><stop offset=".48" stop-color="#6ad0c7"/><stop offset="1" stop-color="#a58bff"/></linearGradient>
+    <filter id="neural-glow" x="-.35" y="-.25" width="1.7" height="1.6"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="960" height="600" fill="#131426"/>
+  <ellipse cx="685" cy="285" rx="400" ry="350" fill="url(#glow)"/>
+  <g stroke="#a08eff" opacity=".09"><path d="M0 150H960M0 300H960M0 450H960M240 0V600M480 0V600M720 0V600"/></g>
+  <text x="57" y="74" font-family="Arial,sans-serif" font-size="14" letter-spacing="3" fill="#a08eff">KAIO AMIM / PROJETOS</text>
+  <text x="55" y="464" font-family="Arial,sans-serif" font-weight="700" font-size="58" fill="#f4f1ff">TeachLi</text>
+  <text x="58" y="504" font-family="Arial,sans-serif" font-size="19" fill="#b0a7c0">Comunicação acessível em sala de aula</text>
+  <g transform="translate(620 150)">
+    <circle cx="150" cy="150" r="145" fill="url(#panel)" stroke="#a08eff" stroke-opacity=".24" stroke-width="2"/>
+    <circle cx="150" cy="150" r="132" fill="#171522" fill-opacity=".42" stroke="#b8aaff" stroke-opacity=".32" stroke-width="1.5"/>
+    <circle cx="150" cy="150" r="120" fill="none" stroke="#a08eff" stroke-opacity=".18" stroke-dasharray="3 8"/>
+    <g filter="url(#neural-glow)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M111 213 Q106 207 108 193 L110 103 Q111 90 122 90 Q135 90 135 104 L136 145 L138 66 Q139 52 151 52 Q164 52 164 66 L162 146 L171 129 Q178 119 188 125 Q199 131 193 142 L183 159 L196 149 Q205 142 213 151 Q221 160 213 169 L196 188 Q187 201 179 211 L177 227 Q177 235 169 235 L132 235 Q123 235 122 226 Z" fill="#211d34" fill-opacity=".94" stroke="url(#teachli-neural)" stroke-width="3.5"/>
+      <path d="M122 101 L141 130 L151 160 L131 184 L157 199 L183 174 L166 153 L185 136 M141 130 L162 146 M151 160 L183 159 M131 184 L122 213 M157 199 L177 211" fill="none" stroke="url(#teachli-neural)" stroke-opacity=".88" stroke-width="2.5"/>
+      <path d="M122 101 L122 78 M151 62 L151 85 M189 128 L205 117 M157 199 L157 218" fill="none" stroke="url(#teachli-neural)" stroke-opacity=".78" stroke-width="2"/>
+      <g fill="#171522" stroke="url(#teachli-neural)" stroke-width="3">
+        <circle cx="122" cy="78" r="5"/><circle cx="151" cy="62" r="5"/><circle cx="205" cy="117" r="5"/><circle cx="157" cy="218" r="5"/>
+        <circle cx="141" cy="130" r="4.5"/><circle cx="162" cy="146" r="4.5"/><circle cx="151" cy="160" r="4.5"/><circle cx="183" cy="174" r="4.5"/><circle cx="157" cy="199" r="4.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

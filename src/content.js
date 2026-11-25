@@ -35,7 +35,7 @@ export const timeline = [
     organization: 'DIO',
     description:
       'Formação concluída sobre Git, GitHub, colaboração, versionamento e boas práticas de repositório.',
-    type: 'course',
+    type: 'extracurricular',
   },
   {
     period: 'Ago. 2026',
@@ -43,7 +43,7 @@ export const timeline = [
     organization: 'DIO / AWS',
     description:
       'Estudos de Amazon Bedrock, engenharia de prompts e criação de agentes de inteligência artificial.',
-    type: 'course',
+    type: 'extracurricular',
   },
   {
     period: 'Ago. 2026',
@@ -51,7 +51,7 @@ export const timeline = [
     organization: 'Danki Code',
     description:
       'Formação prática em fundamentos, lógica, manipulação do DOM e desenvolvimento com JavaScript.',
-    type: 'course',
+    type: 'extracurricular',
   },
   {
     period: 'Out. 2025 — jun. 2026',
@@ -62,12 +62,20 @@ export const timeline = [
     type: 'work',
   },
   {
+    period: 'Nov. 2025',
+    title: 'Hackaton de Sistemas de Informação — 1º Lugar',
+    organization: 'UNIBARRETOS',
+    description:
+      'Campeão do 3º Hackaton, com o tema “IA e impacto social”, destacando a aplicação da tecnologia na resolução de desafios sociais.',
+    type: 'extracurricular',
+  },
+  {
     period: 'Jul. 2025',
     title: 'Inglês para Programadores',
     organization: 'DANKI CODE',
     description:
       'Inglês aplicado à leitura de documentação, termos técnicos e rotina de desenvolvimento.',
-    type: 'course',
+    type: 'extracurricular',
   },
   {
     period: 'Concluído · dez. 2024',
@@ -80,6 +88,23 @@ export const timeline = [
 ];
 
 export const projects = [
+  {
+    id: 'teachli',
+    cover: '/projects/covers/teachli.svg',
+    title: 'TeachLi',
+    subtitle: 'Em desenvolvimento · tecnologia como apoio à comunicação em sala de aula.',
+    category: 'Em desenvolvimento',
+    image: '/projects/covers/teachli.svg',
+    tags: [],
+    github: 'https://github.com/KaioAmim/TeachLi',
+    description:
+      'Protótipo em desenvolvimento para apoiar a comunicação em sala de aula e ampliar as formas de participação de alunos surdos.',
+    details: [
+      'Texto para voz no dispositivo.',
+      'Reconhecimento experimental de gestos pela webcam.',
+      'Projeto em desenvolvimento; código disponível no GitHub.',
+    ],
+  },
   {
     id: 'unistock',
     cover: '/projects/covers/unistock.svg',

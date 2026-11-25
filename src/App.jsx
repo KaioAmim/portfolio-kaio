@@ -97,9 +97,22 @@ function ProjectCard({ project, onDetails, reduced }) {
         </h3>
         <p>{project.subtitle}</p>
         <div className="project-links">
-          <a className="project-link" href={project.url} {...external}>
-            Ver site <ArrowUpRight size={16} />
-          </a>
+          {project.url && (
+            <a className="project-link" href={project.url} {...external}>
+              Ver site <ArrowUpRight size={16} />
+            </a>
+          )}
+          {!project.url && (
+            <button
+              className="project-link"
+              type="button"
+              disabled
+              aria-label="Ver site — indisponível enquanto o TeachLi está em desenvolvimento"
+              title="Site indisponível enquanto o projeto está em desenvolvimento"
+            >
+              Ver site <ArrowUpRight size={16} />
+            </button>
+          )}
           <a className="code-link" href={project.github} {...external}>
             Código <Github size={15} />
           </a>
@@ -153,9 +166,22 @@ function ProjectDialog({ project, onClose }) {
               ))}
             </ul>
             <div className="dialog-actions">
-              <a className="button button-primary" href={project.url} {...external}>
-                Ver site <ExternalLink size={17} />
-              </a>
+              {project.url && (
+                <a className="button button-primary" href={project.url} {...external}>
+                  Ver site <ExternalLink size={17} />
+                </a>
+              )}
+              {!project.url && (
+                <button
+                  className="button button-primary project-site-unavailable"
+                  type="button"
+                  disabled
+                  aria-label="Ver site — indisponível enquanto o TeachLi está em desenvolvimento"
+                  title="Site indisponível enquanto o projeto está em desenvolvimento"
+                >
+                  Ver site <ExternalLink size={17} />
+                </button>
+              )}
               <a className="button button-outline" href={project.github} {...external}>
                 Código <Github size={17} />
               </a>
@@ -540,7 +566,7 @@ network.connect();`}</pre>
                   onClick={() => setProjectFilter(filter)}
                 >
                   {filter}
-                  {filter === 'Todos' && <span>04</span>}
+                  {filter === 'Todos' && <span>{String(projects.length).padStart(2, '0')}</span>}
                 </button>
               ))}
             </div>
@@ -627,7 +653,7 @@ network.connect();`}</pre>
                       ['all', 'Tudo', ArrowRight],
                       ['work', 'Experiência', BriefcaseBusiness],
                       ['education', 'Formação', GraduationCap],
-                      ['course', 'Cursos', Award],
+                      ['extracurricular', 'Extracurriculares', Award],
                     ].map(([id, label, Icon]) => (
                       <button
                         key={id}
@@ -649,7 +675,7 @@ network.connect();`}</pre>
                       const Icon = {
                         work: BriefcaseBusiness,
                         education: GraduationCap,
-                        course: Award,
+                        extracurricular: Award,
                       }[item.type];
                       return (
                         <article

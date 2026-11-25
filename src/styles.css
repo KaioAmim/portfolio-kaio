@@ -2258,6 +2258,15 @@ body {
   transform: translateY(-2px);
   box-shadow: 0 7px 28px #8459de33;
 }
+.project-link:disabled,
+.project-link:disabled:hover,
+.project-site-unavailable:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: saturate(0.55);
+}
 .project-meta {
   align-items: flex-start;
   gap: 9px;
@@ -3275,6 +3284,8 @@ body {
   display: none;
 }
 .project-cover {
+  position: relative;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
