@@ -1,6 +1,7 @@
 import {
   siReact,
   siJavascript,
+  siExpress,
   siPhp,
   siNodedotjs,
   siMysql,
@@ -10,11 +11,13 @@ import {
   siGithub,
   siDocker,
   siLinux,
+  siSupabase,
 } from 'simple-icons';
 import { Database, Network, ShieldCheck, Terminal, Code2 } from 'lucide-react';
 const icons = {
   React: siReact,
   JavaScript: siJavascript,
+  Express: siExpress,
   PHP: siPhp,
   'Node.js': siNodedotjs,
   MySQL: siMysql,
@@ -26,6 +29,7 @@ const icons = {
   GitHub: siGithub,
   Docker: siDocker,
   Linux: siLinux,
+  Supabase: siSupabase,
 };
 export const tagColors = {
   JavaScript: 'js',
@@ -36,6 +40,8 @@ export const tagColors = {
   MySQL: 'mysql',
   React: 'react',
   'Node.js': 'node',
+  Express: 'express',
+  Supabase: 'supabase',
   'REST API': 'api',
 };
 export default function TechIcon({ name, size = 22 }) {

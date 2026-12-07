@@ -126,19 +126,19 @@ export const projects = [
   {
     id: 'gastos',
     cover: '/projects/covers/gastos.svg',
-    title: 'Gerenciamento de gastos',
-    subtitle: 'Gastos, metas e visão mensal das finanças pessoais.',
-    category: 'Front-end',
+    title: 'Finora',
+    subtitle: 'Finanças pessoais com metas, contas e integração Open Finance.',
+    category: 'Full stack',
     image: '/projects/gastos.webp',
-    tags: ['JavaScript', 'HTML', 'CSS'],
-    url: 'https://kaioamim.github.io/gerenciamento-gastos/',
+    tags: ['React', 'Node.js', 'Express', 'Supabase'],
+    url: 'https://finora-system.vercel.app/',
     github: 'https://github.com/KaioAmim/gerenciamento-gastos',
     description:
-      'Aplicação para registrar gastos, acompanhar metas e visualizar a organização financeira de cada mês.',
+      'Aplicação full stack para organizar gastos, metas e contas, com autenticação, dados persistidos e integração Open Finance.',
     details: [
-      'Registro e organização de gastos pessoais.',
-      'Acompanhamento de metas financeiras.',
-      'Interface responsiva desenvolvida com JavaScript, HTML e CSS.',
+      'Interface em React e API em Node.js com Express.',
+      'Autenticação e persistência de dados com Supabase.',
+      'Sincronização financeira por Open Finance com Pluggy.',
     ],
   },
   {

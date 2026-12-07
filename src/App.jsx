@@ -61,6 +61,7 @@ function ProjectCard({ project, onDetails, onUnavailable, reduced }) {
   return (
     <article className={`project-card project-${project.id}`}>
       <button
+        type="button"
         className="project-visual"
         ref={ref}
         onPointerMove={move}
@@ -241,6 +242,8 @@ export default function App() {
   const [aboutMenuOpen, setAboutMenuOpen] = useState(false);
   const [active, setActive] = useState('inicio');
   const [projectFilter, setProjectFilter] = useState('Todos');
+  const [filterTransitioning, setFilterTransitioning] = useState(false);
+  const filterTimer = useRef(null);
   const [timelineFilter, setTimelineFilter] = useState('all');
   const [timelineExpanded, setTimelineExpanded] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
@@ -259,6 +262,7 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastMessage(''), 2800);
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => () => clearTimeout(filterTimer.current), []);
   useEffect(() => {
     const markClosed = () => setVlibrasActive(false);
     window.addEventListener('portfolio:vlibras-closed', markClosed);
@@ -301,6 +305,24 @@ export default function App() {
       projects.filter((project) => projectFilter === 'Todos' || project.category === projectFilter),
     [projectFilter],
   );
+  const changeProjectFilter = (filter) => {
+    if (filter === projectFilter) {
+      clearTimeout(filterTimer.current);
+      setFilterTransitioning(false);
+      return;
+    }
+    clearTimeout(filterTimer.current);
+    if (isPaused) {
+      setFilterTransitioning(false);
+      setProjectFilter(filter);
+      return;
+    }
+    setFilterTransitioning(true);
+    filterTimer.current = setTimeout(() => {
+      setProjectFilter(filter);
+      requestAnimationFrame(() => setFilterTransitioning(false));
+    }, 180);
+  };
   const filteredTimeline = timeline.filter(
     (item) => timelineFilter === 'all' || item.type === timelineFilter,
   );
@@ -572,25 +594,30 @@ network.connect();`}</pre>
                 <button
                   key={filter}
                   aria-pressed={projectFilter === filter}
-                  onClick={() => setProjectFilter(filter)}
+                  onClick={() => changeProjectFilter(filter)}
                 >
                   {filter}
                   {filter === 'Todos' && <span>{String(projects.length).padStart(2, '0')}</span>}
                 </button>
               ))}
             </div>
-            <Carousel
-              items={visibleProjects}
-              reduced={isPaused}
-              renderItem={(project) => (
-                <ProjectCard
-                  project={project}
-                  onDetails={setSelectedProject}
-                  onUnavailable={showUnavailableToast}
-                  reduced={isPaused}
-                />
-              )}
-            />
+            <div
+              className={`projects-carousel-transition${filterTransitioning ? ' is-changing' : ''}`}
+              aria-busy={filterTransitioning}
+            >
+              <Carousel
+                items={visibleProjects}
+                reduced={isPaused}
+                renderItem={(project) => (
+                  <ProjectCard
+                    project={project}
+                    onDetails={setSelectedProject}
+                    onUnavailable={showUnavailableToast}
+                    reduced={isPaused}
+                  />
+                )}
+              />
+            </div>
           </section>
           <section className="about-section section" id="sobre" aria-labelledby="about-title">
             <div className="container about-grid">

@@ -1,84 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react';
+
 export default function Carousel({ items, renderItem, reduced }) {
   const track = useRef(null);
-  const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false),
-    [interacting, setInteracting] = useState(false),
-    [visible, setVisible] = useState(false);
+  const pointerStart = useRef(null);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const [visible, setVisible] = useState(false);
   const indexRef = useRef(0);
-  const scrollAnimation = useRef(null);
-  useEffect(() => () => cancelAnimationFrame(scrollAnimation.current), []);
+
   const go = (next) => {
-    const node = track.current,
-      count = node.children.length;
-    if (!count) return;
-    const target = (next + count) % count,
-      direction = next > indexRef.current ? 1 : -1;
-    cancelAnimationFrame(scrollAnimation.current);
-    const from = node.scrollLeft,
-      to = node.children[target].offsetLeft - node.children[0].offsetLeft,
-      start = performance.now(),
-      duration = reduced ? 420 : 680;
-    node.style.scrollSnapType = 'none';
-    [...node.querySelectorAll('.project-card')].forEach((card) =>
-      card.animate(
-        [
-          { transform: 'perspective(1000px) rotateY(0) scale(1)' },
-          {
-            transform: `perspective(1000px) rotateY(${-direction * 8}deg) scale(.965)`,
-            offset: 0.35,
-          },
-          { transform: 'perspective(1000px) rotateY(0) scale(1)' },
-        ],
-        { duration, easing: 'ease-in-out' },
-      ),
-    );
-    const tick = (now) => {
-      const t = Math.min((now - start) / duration, 1);
-      const ease = 1 - Math.pow(1 - t, 3);
-      node.scrollLeft = from + (to - from) * ease;
-      if (t < 1) scrollAnimation.current = requestAnimationFrame(tick);
-      else {
-        node.style.scrollSnapType = '';
-        indexRef.current = target;
-        setIndex(target);
-      }
-    };
-    scrollAnimation.current = requestAnimationFrame(tick);
+    if (!items.length) return;
+    const target = (next + items.length) % items.length;
+    indexRef.current = target;
+    setIndex(target);
   };
+
   useEffect(() => {
     const node = track.current;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(node);
-    const onScroll = () => {
-      const children = [...node.children];
-      const first = children[0]?.offsetLeft || 0;
-      let best = 0,
-        dist = Infinity;
-      children.forEach((item, i) => {
-        const d = Math.abs(item.offsetLeft - first - node.scrollLeft);
-        if (d < dist) {
-          dist = d;
-          best = i;
-        }
-      });
-      indexRef.current = best;
-      setIndex(best);
-    };
-    node.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      node.removeEventListener('scroll', onScroll);
-    };
+    return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
-    cancelAnimationFrame(scrollAnimation.current);
-    track.current.style.scrollSnapType = '';
-    track.current.scrollTo({ left: 0, behavior: 'instant' });
     indexRef.current = 0;
     setIndex(0);
   }, [items]);
+
   useEffect(() => {
     if (reduced || paused || interacting || !visible || items.length < 2) return;
     const interval = setInterval(() => {
@@ -86,6 +36,15 @@ export default function Carousel({ items, renderItem, reduced }) {
     }, 6000);
     return () => clearInterval(interval);
   }, [reduced, paused, interacting, visible, items.length]);
+
+  const finishSwipe = (event) => {
+    if (pointerStart.current === null) return;
+    const distance = event.clientX - pointerStart.current;
+    pointerStart.current = null;
+    if (Math.abs(distance) < 45) return;
+    go(index + (distance < 0 ? 1 : -1));
+  };
+
   return (
     <div
       className="carousel"
@@ -95,42 +54,55 @@ export default function Carousel({ items, renderItem, reduced }) {
       onMouseEnter={() => setInteracting(true)}
       onMouseLeave={() => setInteracting(false)}
       onFocusCapture={() => setInteracting(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setInteracting(false);
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
       }}
     >
       <div
         className="carousel-track"
         ref={track}
         tabIndex={0}
-        onPointerDown={() => {
-          cancelAnimationFrame(scrollAnimation.current);
-          track.current.style.scrollSnapType = '';
-        }}
         aria-label="Deslize para explorar os projetos"
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'ArrowRight') {
-            e.preventDefault();
+        onPointerDown={(event) => {
+          if (event.target.closest('button, a')) return;
+          pointerStart.current = event.clientX;
+        }}
+        onPointerUp={finishSwipe}
+        onPointerCancel={() => {
+          pointerStart.current = null;
+        }}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
             go(index + 1);
           }
-          if (e.key === 'ArrowLeft') {
-            e.preventDefault();
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
             go(index - 1);
           }
         }}
       >
-        {items.map((item, i) => (
-          <div
-            className="carousel-slide"
-            key={item.id}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} de ${items.length}: ${item.title}`}
-          >
-            {renderItem(item)}
-          </div>
-        ))}
+        {items.map((item, itemIndex) => {
+          let offset = itemIndex - index;
+          if (offset > items.length / 2) offset -= items.length;
+          if (offset < -items.length / 2) offset += items.length;
+          const position = offset === 0 ? 'is-active' : offset === -1 ? 'is-prev' : offset === 1 ? 'is-next' : 'is-far';
+          return (
+            <div
+              className={`carousel-slide ${position}`}
+              style={{ '--ring-angle': `${offset * 72}deg` }}
+              key={item.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${itemIndex + 1} de ${items.length}: ${item.title}`}
+              aria-hidden={Math.abs(offset) > 1}
+              inert={Math.abs(offset) > 1}
+            >
+              {renderItem(item)}
+            </div>
+          );
+        })}
       </div>
       <div className="carousel-controls">
         <span
@@ -140,12 +112,12 @@ export default function Carousel({ items, renderItem, reduced }) {
           <b>{String(index + 1).padStart(2, '0')}</b> / {String(items.length).padStart(2, '0')}
         </span>
         <div className="carousel-dots">
-          {items.map((item, i) => (
+          {items.map((item, itemIndex) => (
             <button
               key={item.id}
               aria-label={`Mostrar ${item.title}`}
-              aria-current={index === i ? 'true' : undefined}
-              onClick={() => go(i)}
+              aria-current={index === itemIndex ? 'true' : undefined}
+              onClick={() => go(itemIndex)}
             />
           ))}
         </div>
@@ -159,18 +131,10 @@ export default function Carousel({ items, renderItem, reduced }) {
           >
             {paused || reduced ? <Play size={15} /> : <Pause size={15} />}
           </button>
-          <button
-            className="icon-button"
-            aria-label="Projeto anterior"
-            onClick={() => go(index - 1)}
-          >
+          <button className="icon-button" aria-label="Projeto anterior" onClick={() => go(index - 1)}>
             <ArrowLeft size={19} />
           </button>
-          <button
-            className="icon-button"
-            aria-label="Próximo projeto"
-            onClick={() => go(index + 1)}
-          >
+          <button className="icon-button" aria-label="Próximo projeto" onClick={() => go(index + 1)}>
             <ArrowRight size={19} />
           </button>
         </div>
